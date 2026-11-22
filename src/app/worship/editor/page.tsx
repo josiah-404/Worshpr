@@ -101,7 +101,15 @@ function WorshipEditorInner() {
     current,
     onGoTo: goTo,
   });
-  const remoteUrl = remote.token ? getRemoteUrl(window.location.origin, remote.token) : null;
+  // Prefer the public production domain: if the controller is opened on a Vercel
+  // deployment-specific URL, that URL sits behind Vercel's login and phones can't open it.
+  // (token is only set client-side, so `window` is never touched during SSR)
+  const remoteUrl = remote.token
+    ? getRemoteUrl(
+        process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '') || window.location.origin,
+        remote.token,
+      )
+    : null;
 
   const handleSave = () => _handleSave(editor.songQueue);
 
