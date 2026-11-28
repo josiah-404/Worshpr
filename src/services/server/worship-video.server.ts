@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '@/generated/prisma';
 import { buildVideoBg } from '@/lib/constants';
 import { edgeStoreBackend } from '@/lib/edgestore';
 import { prisma } from '@/lib/prisma';
