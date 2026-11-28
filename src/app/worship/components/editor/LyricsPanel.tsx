@@ -40,6 +40,8 @@ interface LyricsPanelProps {
   onCancelEdit: () => void;
   onRemoveSong: (idx: number) => void;
   onDragEnd: (event: DragEndEvent) => void;
+  /** Set or clear (null) one set-list item's background */
+  onSetSongBg: (idx: number, bgId: string | null) => void;
 
   // Add dialog
   addDialogOpen: boolean;
@@ -201,6 +203,7 @@ export const LyricsPanel: FC<LyricsPanelProps> = (props) => {
                   onCancelEdit={props.onCancelEdit}
                   onRemove={props.onRemoveSong}
                   onDragEnd={props.onDragEnd}
+                  onSetBackground={props.onSetSongBg}
                 />
               </div>
             )}

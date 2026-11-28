@@ -22,7 +22,9 @@ interface ControllerViewProps {
   current: number;
   currentSlide: string | undefined;
   nextSlide: string | undefined;
-  bgCls: string;
+  /** Backgrounds of the live and up-next slides (set-list override or presentation bg) */
+  currentBgId: string;
+  nextBgId: string;
   currentFamily: string;
   sizeId: string;
   bgId: string;
@@ -57,7 +59,8 @@ export const ControllerView: FC<ControllerViewProps> = ({
   current,
   currentSlide,
   nextSlide,
-  bgCls,
+  currentBgId,
+  nextBgId,
   currentFamily,
   sizeId,
   bgId,
@@ -170,7 +173,7 @@ export const ControllerView: FC<ControllerViewProps> = ({
             </p>
             <SlidePreview
               slide={nextSlide ?? ''}
-              bgCls={bgCls}
+              bgId={nextBgId}
               fontFamily={currentFamily}
               fontSize={PREVIEW_FONT_SIZES[sizeId]}
               emptyText='End of slides'
@@ -193,7 +196,7 @@ export const ControllerView: FC<ControllerViewProps> = ({
           >
             <SlidePreview
               slide={currentSlide ?? ''}
-              bgCls={bgCls}
+              bgId={currentBgId}
               fontFamily={currentFamily}
               fontSize={CONTROLLER_FONT_SIZES[sizeId]}
               ringClass='ring-2 ring-green-500/25 h-full'

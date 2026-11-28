@@ -1,6 +1,6 @@
 'use client';
 
-import { type FC } from 'react';
+import { type FC, useState } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -15,6 +15,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+import { BackgroundPicker } from '@/app/worship/components/BackgroundPicker';
 import type { SongResult } from '@/types/worship.types';
 import { SetListItem } from './SetListItem';
 
@@ -34,6 +35,8 @@ interface SetListProps {
   onCancelEdit: () => void;
   onRemove: (idx: number) => void;
   onDragEnd: (event: DragEndEvent) => void;
+  /** Set or clear (null) one item's background */
+  onSetBackground: (idx: number, bgId: string | null) => void;
 }
 
 export const SetList: FC<SetListProps> = ({
@@ -52,7 +55,20 @@ export const SetList: FC<SetListProps> = ({
   onCancelEdit,
   onRemove,
   onDragEnd,
+  onSetBackground,
 }) => {
+  // Which item's background picker is open (one shared picker for the whole list)
+  const [bgPickerIdx, setBgPickerIdx] = useState<number | null>(null);
+  const pickerSong = bgPickerIdx !== null ? songQueue[bgPickerIdx] : undefined;
+
+  const handlePickBg = (bgId: string) => {
+    if (bgPickerIdx !== null) onSetBackground(bgPickerIdx, bgId);
+  };
+  const handleClearBg = () => {
+    if (bgPickerIdx !== null) onSetBackground(bgPickerIdx, null);
+  };
+  const handleClosePicker = () => setBgPickerIdx(null);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, {
@@ -89,10 +105,19 @@ export const SetList: FC<SetListProps> = ({
               onSaveEdit={onSaveEdit}
               onCancelEdit={onCancelEdit}
               onRemove={onRemove}
+              onOpenBgPicker={setBgPickerIdx}
             />
           ))}
         </div>
       </SortableContext>
+      <BackgroundPicker
+        open={pickerSong !== undefined}
+        selected={pickerSong?.bgId ?? ''}
+        title={pickerSong ? `Background for “${pickerSong.title}”` : undefined}
+        onSelect={handlePickBg}
+        onClear={handleClearBg}
+        onClose={handleClosePicker}
+      />
     </DndContext>
   );
 };

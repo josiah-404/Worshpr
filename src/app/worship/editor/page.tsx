@@ -60,6 +60,7 @@ function WorshipEditorInner() {
     initialQueue,
     slides,
     setSlides,
+    setSlideBgs,
     current,
     bgId,
     transitionId,
@@ -76,7 +77,8 @@ function WorshipEditorInner() {
     setTitleError,
     isLoading,
     activeSlideRef,
-    bgCls,
+    currentBgId,
+    nextBgId,
     currentFamily,
     currentSlide,
     nextSlide,
@@ -92,7 +94,7 @@ function WorshipEditorInner() {
     endPresentation,
   } = presentation;
 
-  const editor = useEditorState({ lyrics, setLyrics, setSlides, initialQueue });
+  const editor = useEditorState({ lyrics, setLyrics, setSlides, setSlideBgs, initialQueue });
 
   const remote = useWorshipRemoteHost({
     enabled: isPresenterOpen,
@@ -156,7 +158,8 @@ function WorshipEditorInner() {
         current={current}
         currentSlide={currentSlide}
         nextSlide={nextSlide}
-        bgCls={bgCls}
+        currentBgId={currentBgId}
+        nextBgId={nextBgId}
         currentFamily={currentFamily}
         sizeId={sizeId}
         bgId={bgId}
@@ -269,6 +272,7 @@ function WorshipEditorInner() {
             onCancelEdit={editor.handleCancelEdit}
             onRemoveSong={editor.handleRemoveSong}
             onDragEnd={editor.handleDragEnd}
+            onSetSongBg={editor.handleSetSongBg}
             addDialogOpen={editor.addDialogOpen}
             setAddDialogOpen={editor.setAddDialogOpen}
             addMode={editor.addMode}
@@ -314,7 +318,7 @@ function WorshipEditorInner() {
         <div data-tour="worship-preview-panel" className="flex-1 min-w-0 flex flex-col min-h-0">
           <PreviewPanel
             currentSlide={currentSlide}
-            bgCls={bgCls}
+            currentBgId={currentBgId}
             currentFamily={currentFamily}
             sizeId={sizeId}
             slides={slides}

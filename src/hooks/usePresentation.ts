@@ -34,6 +34,8 @@ export function usePresentation(presentationId: string | null) {
 
   /* ── Derived slide state ── */
   const [slides, setSlides] = useState<string[]>([]);
+  /** Per-slide set-list background overrides (parallel to slides; null = presentation bg). */
+  const [slideBgs, setSlideBgs] = useState<(string | null)[]>([]);
   const [current, setCurrent] = useState(0);
 
   /* ── UI state ── */
@@ -49,6 +51,7 @@ export function usePresentation(presentationId: string | null) {
   const presenterRef = useRef<Window | null>(null);
   const activeSlideRef = useRef<HTMLButtonElement>(null!);
   const slidesRef = useRef(slides);
+  const slideBgsRef = useRef(slideBgs);
   const currentRef = useRef(current);
   const bgIdRef = useRef(bgId);
   const transRef = useRef(transitionId);
@@ -61,6 +64,9 @@ export function usePresentation(presentationId: string | null) {
   useEffect(() => {
     slidesRef.current = slides;
   }, [slides]);
+  useEffect(() => {
+    slideBgsRef.current = slideBgs;
+  }, [slideBgs]);
   useEffect(() => {
     currentRef.current = current;
   }, [current]);
@@ -125,7 +131,7 @@ export function usePresentation(presentationId: string | null) {
       channelRef.current?.postMessage({
         type: "UPDATE",
         slide: slides[currentRef.current] ?? "",
-        bg: bgIdRef.current,
+        bg: slideBgs[currentRef.current] ?? bgIdRef.current,
         transition: transRef.current,
         font: fontRef.current,
         size: sizeRef.current,
@@ -134,7 +140,7 @@ export function usePresentation(presentationId: string | null) {
       });
     }, 300);
     return () => clearTimeout(timer);
-  }, [slides]);
+  }, [slides, slideBgs]);
 
   /* ── BroadcastChannel setup ── */
   useEffect(() => {
@@ -151,7 +157,7 @@ export function usePresentation(presentationId: string | null) {
         ch.postMessage({
           type: "UPDATE",
           slide: slidesRef.current[currentRef.current] ?? "",
-          bg: bgIdRef.current,
+          bg: slideBgsRef.current[currentRef.current] ?? bgIdRef.current,
           transition: transRef.current,
           font: fontRef.current,
           size: sizeRef.current,
@@ -172,7 +178,7 @@ export function usePresentation(presentationId: string | null) {
       channelRef.current?.postMessage({
         type: "UPDATE",
         slide: slidesRef.current[c] ?? "",
-        bg: bgIdRef.current,
+        bg: slideBgsRef.current[c] ?? bgIdRef.current,
         transition: transRef.current,
         font: fontRef.current,
         size: sizeRef.current,
@@ -222,7 +228,8 @@ export function usePresentation(presentationId: string | null) {
       channelRef.current?.postMessage({
         type: "UPDATE",
         slide: slides[idx] ?? "",
-        bg,
+        // A set-list item's own background wins over the presentation background
+        bg: slideBgs[idx] ?? bg,
         transition: tr,
         font,
         size,
@@ -230,7 +237,7 @@ export function usePresentation(presentationId: string | null) {
         animSpeed: aSpd,
       });
     },
-    [slides],
+    [slides, slideBgs],
   );
 
   /* ── Navigation & style change handlers ── */
@@ -353,7 +360,8 @@ export function usePresentation(presentationId: string | null) {
   };
 
   /* ── Derived values ── */
-  const bgCls = BACKGROUNDS.find((b) => b.id === bgId)?.cls ?? "";
+  const currentBgId = slideBgs[current] ?? bgId;
+  const nextBgId = slideBgs[current + 1] ?? bgId;
   const currentFamily =
     FONTS.find((f) => f.id === fontId)?.family ?? "'Inter', sans-serif";
   const currentSlide = slides[current] ?? "";
@@ -368,6 +376,7 @@ export function usePresentation(presentationId: string | null) {
     initialQueue,
     slides,
     setSlides,
+    setSlideBgs,
     current,
     bgId,
     transitionId,
@@ -386,7 +395,8 @@ export function usePresentation(presentationId: string | null) {
     /* refs */
     activeSlideRef,
     /* derived */
-    bgCls,
+    currentBgId,
+    nextBgId,
     currentFamily,
     currentSlide,
     nextSlide,

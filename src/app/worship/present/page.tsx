@@ -2,11 +2,16 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Maximize2 } from "lucide-react";
-import { BACKGROUNDS, FONTS, SPEEDS, parseImageSlide, parseTitleSlide } from '@/lib/constants';
+import { FONTS, SPEEDS, parseImageSlide, parseTitleSlide } from '@/lib/constants';
+import { BackgroundLayer } from '@/app/worship/components/BackgroundLayer';
 
-const BG_CLASSES: Record<string, string> = Object.fromEntries(
-  BACKGROUNDS.map((b) => [b.id, b.cls])
-);
+/** Matches the .tr-bg-in animation in globals.css (plus a little slack). */
+const BG_FADE_MS = 1000;
+
+interface BgLayer {
+  id: string;
+  key: number;
+}
 
 const TR_CLASSES: Record<string, string> = {
   fade: "tr-fade",
@@ -24,6 +29,9 @@ const SIZE_STYLES: Record<string, string> = {
   md: "clamp(1.8rem, 4vw,  3.5rem)",
   lg: "clamp(2.4rem, 5vw,  4.8rem)",
   xl: "clamp(3rem,   6.5vw, 6rem)",
+  "2xl": "clamp(3.6rem, 6.7vw,  8rem)",
+  "3xl": "clamp(4.2rem, 8.3vw,  10rem)",
+  "4xl": "clamp(5rem,   10.4vw, 12.5rem)",
 };
 
 const NEXT_KEYS = new Set(["ArrowRight", "ArrowDown", "PageDown", " "]);
@@ -39,8 +47,23 @@ export default function WorshipPresentPage() {
   const [animSpeed, setAnimSpeed]   = useState("normal");
   const [slideKey, setSlideKey]    = useState(0);
   const [needsFullscreen, setNeedsFullscreen] = useState(false);
+  const [bgLayers, setBgLayers]    = useState<BgLayer[]>([{ id: "deep-space", key: 0 }]);
   const bgRef = useRef<HTMLDivElement>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
+  const bgLayerKeyRef = useRef(0);
+
+  /* Background crossfade — the new background fades in on top of the old one, then the old
+     layer is dropped. Old layers stay mounted (same key) during the fade so a video keeps
+     playing instead of restarting. */
+  useEffect(() => {
+    setBgLayers((prev) => {
+      if (prev[prev.length - 1]?.id === bgId) return prev;
+      bgLayerKeyRef.current += 1;
+      return [...prev, { id: bgId, key: bgLayerKeyRef.current }];
+    });
+    const t = setTimeout(() => setBgLayers((prev) => prev.slice(-1)), BG_FADE_MS);
+    return () => clearTimeout(t);
+  }, [bgId]);
 
   /* BroadcastChannel */
   useEffect(() => {
@@ -142,7 +165,6 @@ export default function WorshipPresentPage() {
   }, [animSpeed, bgId]);
 
   const trDur = SPEEDS.find((s) => s.id === transSpeed)?.ms ?? 600;
-  const bgCls = BG_CLASSES[bgId]         ?? "bg-deep-space";
   const trCls = TR_CLASSES[transitionId] ?? "tr-fade";
   const fontFamily = FONT_FAMILIES[fontId] ?? FONT_FAMILIES.inter;
   const fontSize   = SIZE_STYLES[sizeId]   ?? SIZE_STYLES.md;
@@ -152,7 +174,7 @@ export default function WorshipPresentPage() {
   return (
     <div
       ref={bgRef}
-      className={`fixed inset-0 overflow-hidden flex items-center justify-center ${bgCls}`}
+      className="fixed inset-0 overflow-hidden flex items-center justify-center bg-black"
       style={{
         cursor: "none",
         ["--tr-dur" as string]: `${trDur}ms`,
@@ -160,6 +182,15 @@ export default function WorshipPresentPage() {
         isolation: "isolate",
       }}
     >
+      {/* Backgrounds — -z-10 keeps them under the text (parent is isolated); later layers sit on top */}
+      {bgLayers.map((layer, i) => (
+        <BackgroundLayer
+          key={layer.key}
+          bgId={layer.id}
+          className={i > 0 ? "-z-10 tr-bg-in" : "-z-10"}
+        />
+      ))}
+
       {/* Slide content */}
       {imageSlide ? (
         /* PDF page — black letterbox so it reads like a normal slideshow */

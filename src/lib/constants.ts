@@ -23,6 +23,7 @@ export const QUERY_KEYS = {
   CHAT_EVENT_ROOM: 'chat-event-room',
   CHAT_REACTIONS: 'chat-reactions',
   ID_EVENTS: 'id-events',
+  WORSHIP_VIDEOS: 'worship-videos',
 } as const;
 
 export const OFFICER_TITLES = [
@@ -92,6 +93,9 @@ export const SIZES = [
   { id: "md", label: "M"  },
   { id: "lg", label: "L"  },
   { id: "xl", label: "XL" },
+  { id: "2xl", label: "2XL" },
+  { id: "3xl", label: "3XL" },
+  { id: "4xl", label: "4XL" },
 ] as const;
 
 /**
@@ -103,6 +107,9 @@ export const PREVIEW_FONT_SIZES: Record<string, number> = {
   md: 56,
   lg: 78,
   xl: 100,
+  "2xl": 128,
+  "3xl": 160,
+  "4xl": 200,
 };
 
 export const CONTROLLER_FONT_SIZES: Record<string, number> = {
@@ -110,6 +117,9 @@ export const CONTROLLER_FONT_SIZES: Record<string, number> = {
   md: 56,
   lg: 78,
   xl: 100,
+  "2xl": 128,
+  "3xl": 160,
+  "4xl": 200,
 };
 
 export const FONT_LABELS: Record<string, string> = Object.fromEntries(
@@ -167,6 +177,32 @@ export const BACKGROUNDS = [
 ] as const;
 
 export type BackgroundId = (typeof BACKGROUNDS)[number]["id"];
+
+/** An uploaded looping video background is stored in `bgId` as "video:<url>". */
+export const VIDEO_BG_PREFIX = 'video:';
+export const VIDEO_BG_ACCEPT = ['video/mp4', 'video/webm'];
+export const MAX_VIDEO_BG_SIZE_BYTES = 100 * 1024 * 1024;
+
+export function parseVideoBg(bgId: string): string | null {
+  if (!bgId.startsWith(VIDEO_BG_PREFIX)) return null;
+  return bgId.slice(VIDEO_BG_PREFIX.length) || null;
+}
+
+export function buildVideoBg(url: string): string {
+  return `${VIDEO_BG_PREFIX}${url}`;
+}
+
+/** CSS class for a bgId — uploaded videos sit on black. */
+export function getBackgroundCls(bgId: string): string {
+  if (parseVideoBg(bgId)) return 'bg-black';
+  return BACKGROUNDS.find((b) => b.id === bgId)?.cls ?? BACKGROUNDS[0].cls;
+}
+
+/** Display name for any bgId, including uploaded videos. */
+export function getBackgroundLabel(bgId: string): string {
+  if (parseVideoBg(bgId)) return 'Video';
+  return BACKGROUNDS.find((b) => b.id === bgId)?.label ?? bgId;
+}
 
 export const BG_BADGE_COLORS: Record<string, string> = {
   "deep-space":     "bg-primary/15 text-primary",

@@ -14,6 +14,7 @@ const songResultSchema = z.object({
   isBibleVerse: z.boolean().optional(),
   isDocument: z.boolean().optional(),
   pages: z.array(z.string().url()).max(MAX_PDF_PAGES).optional(),
+  bgId: z.string().optional(),
 });
 
 export const createPresentationSchema = z.object({

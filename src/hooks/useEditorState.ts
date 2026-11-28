@@ -108,6 +108,7 @@ export interface EditorState {
   handleStartEdit: (idx: number) => void;
   handleSaveEdit: () => void;
   handleCancelEdit: () => void;
+  handleSetSongBg: (idx: number, bgId: string | null) => void;
   handleAddManualSong: () => void;
   handleAddSection: () => void;
   handleDragEnd: (event: DragEndEvent) => void;
@@ -117,6 +118,8 @@ interface UseEditorStateOptions {
   lyrics: string;
   setLyrics: (v: string) => void;
   setSlides: (slides: string[]) => void;
+  /** Receives each slide's set-list background override (parallel to slides). */
+  setSlideBgs: (slideBgs: (string | null)[]) => void;
   /** Pre-loaded queue from the database — used to restore the set list on page load. */
   initialQueue?: SongResult[];
 }
@@ -125,6 +128,7 @@ export function useEditorState({
   lyrics,
   setLyrics,
   setSlides,
+  setSlideBgs,
   initialQueue,
 }: UseEditorStateOptions): EditorState {
   // ── Dialog / panel ──────────────────────────────────────────────────────────
@@ -192,8 +196,10 @@ export function useEditorState({
 
   // ── Rebuild slides whenever lyrics or queue change ───────────────────────────
   useEffect(() => {
-    setSlides(buildDisplaySlides(lyrics, songQueue));
-  }, [lyrics, songQueue, setSlides]);
+    const display = buildDisplaySlides(lyrics, songQueue);
+    setSlides(display.slides);
+    setSlideBgs(display.slideBgs);
+  }, [lyrics, songQueue, setSlides, setSlideBgs]);
 
   // ── Cleanup cooldown timer on unmount ────────────────────────────────────────
   useEffect(() => {
@@ -441,6 +447,13 @@ export function useEditorState({
 
   const handleCancelEdit = useCallback(() => setEditingIdx(null), []);
 
+  /** Set (or clear, with null) one set-list item's background. Lyrics are untouched. */
+  const handleSetSongBg = useCallback((idx: number, bgId: string | null) => {
+    setSongQueue((prev) =>
+      prev.map((s, i) => (i === idx ? { ...s, bgId: bgId ?? undefined } : s)),
+    );
+  }, []);
+
   const handleAddManualSong = useCallback(() => {
     const title = manualTitle.trim();
     if (!title) return;
@@ -571,6 +584,7 @@ export function useEditorState({
     handleStartEdit,
     handleSaveEdit,
     handleCancelEdit,
+    handleSetSongBg,
     handleAddManualSong,
     handleAddSection,
     handleDragEnd,

@@ -22,6 +22,14 @@ export interface SongResult {
   isDocument?: boolean;
   /** Image URLs of the rendered PDF pages, in order. Only set when `isDocument`. */
   pages?: string[];
+  /** Background for this item's slides; falls back to the presentation background when unset. */
+  bgId?: string;
+}
+
+export interface DisplaySlides {
+  slides: string[];
+  /** Parallel to `slides`: the set-list item's background override, or null to use the presentation's. */
+  slideBgs: (string | null)[];
 }
 
 /**
@@ -40,22 +48,30 @@ export function buildSongBlock(song: SongResult): string {
 export function buildDisplaySlides(
   lyrics: string,
   queue: SongResult[],
-): string[] {
+): DisplaySlides {
   if (queue.length === 0) {
-    return lyrics
+    const slides = lyrics
       .split(/\n{2,}/)
       .map((b) => b.trim())
       .filter(Boolean);
+    return { slides, slideBgs: slides.map(() => null) };
   }
 
   const songBodies = lyrics.split(/\n{3,}/);
-  const allSlides: string[] = [];
+  const slides: string[] = [];
+  const slideBgs: (string | null)[] = [];
   let bodyIdx = 0;
 
   for (const song of queue) {
+    // Every slide pushed for this item carries the item's background override
+    const pushSlides = (...items: string[]) => {
+      slides.push(...items);
+      slideBgs.push(...items.map(() => song.bgId ?? null));
+    };
+
     if (song.isSection) {
       // Section: single announcement slide — role line holds the label
-      allSlides.push(`${TITLE_SLIDE_MARKER}\n\n\n${song.title}`);
+      pushSlides(`${TITLE_SLIDE_MARKER}\n\n\n${song.title}`);
       continue;
     }
 
@@ -63,7 +79,7 @@ export function buildDisplaySlides(
       // Uploaded PDF: one image slide per page, no title slide, no lyrics body slot
       const pages = song.pages ?? [];
       pages.forEach((url, i) =>
-        allSlides.push(buildImageSlide(url, `${song.title} · ${i + 1}/${pages.length}`)),
+        pushSlides(buildImageSlide(url, `${song.title} · ${i + 1}/${pages.length}`)),
       );
       continue;
     }
@@ -78,13 +94,13 @@ export function buildDisplaySlides(
             .split(/\n{2,}/)
             .map((b) => b.trim())
             .filter(Boolean);
-          allSlides.push(...lyricSlides);
+          pushSlides(...lyricSlides);
         }
       }
       continue;
     }
 
-    allSlides.push(
+    pushSlides(
       `${TITLE_SLIDE_MARKER}\n${song.title}\n${song.artist}\n${song.role ?? ''}`,
     );
 
@@ -100,12 +116,12 @@ export function buildDisplaySlides(
           .split(/\n{2,}/)
           .map((b) => b.trim())
           .filter(Boolean);
-        allSlides.push(...lyricSlides);
+        pushSlides(...lyricSlides);
       }
     }
   }
 
-  return allSlides;
+  return { slides, slideBgs };
 }
 
 /* ── Phone remote (Supabase Realtime broadcast) ── */

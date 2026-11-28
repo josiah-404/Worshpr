@@ -130,6 +130,19 @@ model Presentation {
   updatedAt    DateTime @updatedAt
 }
 
+/// Uploaded looping background videos for worship presentations — a shared library so an
+/// upload stays pickable after another background is chosen. Files live in Edgestore.
+model WorshipVideo {
+  id           String   @id @default(cuid())
+  url          String   @unique
+  name         String
+  uploadedById String?  @map("uploaded_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("worship_videos")
+}
+
 model Song {
   id        String   @id @default(cuid())
   title     String

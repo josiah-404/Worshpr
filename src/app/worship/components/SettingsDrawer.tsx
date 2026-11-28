@@ -1,7 +1,8 @@
 "use client";
 
 import { LayoutGrid, X, Tv2, MonitorOff, SlidersHorizontal } from "lucide-react";
-import { BACKGROUNDS, TRANSITIONS, FONTS, SIZES, SPEEDS } from '@/lib/constants';
+import { BACKGROUNDS, TRANSITIONS, FONTS, SIZES, SPEEDS, parseVideoBg } from '@/lib/constants';
+import { VideoBackground } from '@/app/worship/components/VideoBackground';
 
 interface SettingsDrawerProps {
   open:    boolean;
@@ -40,8 +41,13 @@ export function SettingsDrawer({
   onChangeTransSpeed, onChangeAnimSpeed,
   onOpenBgPicker, onOpenPresenter, onEndPresentation,
 }: SettingsDrawerProps) {
-  const activeBg    = BACKGROUNDS.find((b) => b.id === bgId)!;
-  const featuredBgs = [activeBg, ...BACKGROUNDS.filter((b) => b.id !== bgId).slice(0, 3)];
+  const bgVideoUrl  = parseVideoBg(bgId);
+  const activeBg    = BACKGROUNDS.find((b) => b.id === bgId);
+  const otherBgs    = BACKGROUNDS.filter((b) => b.id !== bgId);
+  // An uploaded video takes the first slot, so show one fewer built-in background
+  const featuredBgs = activeBg
+    ? [activeBg, ...otherBgs.slice(0, 3)]
+    : otherBgs.slice(0, bgVideoUrl ? 3 : 4);
 
   return (
     <>
@@ -108,6 +114,14 @@ export function SettingsDrawer({
               </button>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
+              {bgVideoUrl && (
+                <div className="relative h-10 rounded-md overflow-hidden bg-black ring-2 ring-primary ring-offset-2 ring-offset-card">
+                  <VideoBackground url={bgVideoUrl} paused />
+                  <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white drop-shadow">
+                    Video
+                  </span>
+                </div>
+              )}
               {featuredBgs.map((bg) => (
                 <button
                   key={bg.id}

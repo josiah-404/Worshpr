@@ -13,9 +13,12 @@ import {
   SIZES,
   SPEEDS,
   PREVIEW_FONT_SIZES,
+  parseVideoBg,
 } from '@/lib/constants';
 import { SlidePreview } from '@/app/worship/components/SlidePreview';
 import { BackgroundPicker } from '@/app/worship/components/BackgroundPicker';
+import { VideoBackground } from '@/app/worship/components/VideoBackground';
+import { VideoBgUploadButton } from '@/app/worship/components/VideoBgUploadButton';
 import {
   Select,
   SelectContent,
@@ -81,7 +84,8 @@ function BgThumb({ bgCls, label, selected, onClick }: BgThumbProps) {
 interface PreviewPanelProps {
   currentSlide: string | undefined;
   nextSlide?: string | undefined;
-  bgCls: string;
+  /** Background of the slide being previewed (set-list override or presentation bg) */
+  currentBgId: string;
   currentFamily: string;
   sizeId: string;
   slides: string[];
@@ -104,7 +108,7 @@ interface PreviewPanelProps {
 
 export const PreviewPanel: FC<PreviewPanelProps> = ({
   currentSlide,
-  bgCls,
+  currentBgId,
   currentFamily,
   sizeId,
   slides,
@@ -124,6 +128,10 @@ export const PreviewPanel: FC<PreviewPanelProps> = ({
   onChangeTransSpeed,
   onChangeAnimSpeed,
 }) => {
+  const bgVideoUrl = parseVideoBg(bgId);
+  // Keep the active video visible as the first thumb so it reads as selected
+  const builtInThumbs = BACKGROUNDS.slice(0, bgVideoUrl ? 5 : 6);
+
   return (
     <div className='flex-1 min-w-0 flex flex-col gap-4 overflow-y-auto min-h-0'>
       {/* Preview */}
@@ -133,7 +141,8 @@ export const PreviewPanel: FC<PreviewPanelProps> = ({
         </p>
         <SlidePreview
           slide={currentSlide ?? ''}
-          bgCls={`rounded-lg ${bgCls}`}
+          bgId={currentBgId}
+          bgClassName='rounded-lg'
           fontFamily={currentFamily}
           fontSize={PREVIEW_FONT_SIZES[sizeId]}
           emptyText='Paste lyrics to preview'
@@ -170,16 +179,30 @@ export const PreviewPanel: FC<PreviewPanelProps> = ({
           <p className='text-[11px] font-medium text-muted-foreground/60 uppercase tracking-widest'>
             Background
           </p>
-          <button
-            onClick={() => setBgDialogOpen(true)}
-            className='flex items-center gap-0.5 text-[10px] text-primary hover:text-primary/80 transition-colors'
-          >
-            <LayoutGrid className='h-2.5 w-2.5' />
-            See all
-          </button>
+          <div className='flex items-center gap-3'>
+            <VideoBgUploadButton onUploaded={onChangeBg} />
+            <button
+              onClick={() => setBgDialogOpen(true)}
+              className='flex items-center gap-0.5 text-[10px] text-primary hover:text-primary/80 transition-colors'
+            >
+              <LayoutGrid className='h-2.5 w-2.5' />
+              See all
+            </button>
+          </div>
         </div>
         <div className='grid grid-cols-3 gap-1.5 p-1'>
-          {BACKGROUNDS.slice(0, 6).map((bg) => (
+          {bgVideoUrl && (
+            <div
+              className='relative rounded-md overflow-hidden bg-black ring-2 ring-primary ring-offset-2 ring-offset-background'
+              style={{ aspectRatio: '16/5' }}
+            >
+              <VideoBackground url={bgVideoUrl} paused />
+              <span className='absolute inset-0 flex items-center justify-center text-[9px] font-semibold text-white drop-shadow-md'>
+                Video
+              </span>
+            </div>
+          )}
+          {builtInThumbs.map((bg) => (
             <BgThumb
               key={bg.id}
               bgCls={bg.cls}

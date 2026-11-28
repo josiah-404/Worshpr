@@ -3,7 +3,7 @@
 import { type FC, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Pencil, Trash2, Monitor, Play, Radio } from 'lucide-react';
-import { BACKGROUNDS, BG_BADGE_COLORS, FONT_LABELS } from '@/lib/constants';
+import { BG_BADGE_COLORS, FONT_LABELS, getBackgroundLabel } from '@/lib/constants';
 import { TourTrigger } from '@/components/guides/TourTrigger';
 import { usePresentations } from '@/hooks/usePresentations';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -16,8 +16,6 @@ import type { Presentation } from '@/types';
 interface PresentationsTableProps {
   presentations: Presentation[];
 }
-
-const BG_LABELS = Object.fromEntries(BACKGROUNDS.map((b) => [b.id, b.label]));
 
 function slideCount(lyrics: string): number {
   return lyrics
@@ -118,7 +116,7 @@ export const PresentationsTable: FC<PresentationsTableProps> = ({ presentations:
                   <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                     BG_BADGE_COLORS[p.bgId] ?? 'bg-muted text-muted-foreground'
                   }`}>
-                    {BG_LABELS[p.bgId] ?? p.bgId}
+                    {getBackgroundLabel(p.bgId)}
                   </span>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{FONT_LABELS[p.fontId] ?? p.fontId}</TableCell>

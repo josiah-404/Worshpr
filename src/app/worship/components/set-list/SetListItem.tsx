@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, BookOpen, FileText } from 'lucide-react';
 import type { SongResult } from '@/types/worship.types';
 import { Textarea } from '@/components/ui/textarea';
+import { SongBgButton } from './SongBgButton';
 
 interface SetListItemProps {
   song: SongResult;
@@ -24,6 +25,7 @@ interface SetListItemProps {
   onSaveEdit: () => void;
   onCancelEdit: () => void;
   onRemove: (idx: number) => void;
+  onOpenBgPicker: (idx: number) => void;
 }
 
 export const SetListItem: FC<SetListItemProps> = ({
@@ -43,6 +45,7 @@ export const SetListItem: FC<SetListItemProps> = ({
   onSaveEdit,
   onCancelEdit,
   onRemove,
+  onOpenBgPicker,
 }) => {
   const {
     attributes,
@@ -60,6 +63,7 @@ export const SetListItem: FC<SetListItemProps> = ({
   };
 
   const isEditing = editingIdx === i;
+  const handleOpenBgPicker = () => onOpenBgPicker(i);
 
   return (
     <div
@@ -158,6 +162,7 @@ export const SetListItem: FC<SetListItemProps> = ({
             <p className='text-xs font-medium truncate'>{s.title}</p>
             <p className='text-[11px] text-muted-foreground truncate'>{s.artist}</p>
           </div>
+          <SongBgButton bgId={s.bgId} onClick={handleOpenBgPicker} />
           <button
             onClick={() => onRemove(i)}
             className='text-[11px] text-muted-foreground/60 hover:text-destructive transition-colors shrink-0 pr-1'
@@ -193,6 +198,7 @@ export const SetListItem: FC<SetListItemProps> = ({
           >
             ✎
           </button>
+          <SongBgButton bgId={s.bgId} onClick={handleOpenBgPicker} />
           <button
             onClick={() => onRemove(i)}
             className='text-[11px] text-muted-foreground/60 hover:text-destructive transition-colors shrink-0 pr-1'
@@ -233,6 +239,7 @@ export const SetListItem: FC<SetListItemProps> = ({
           >
             ✎
           </button>
+          <SongBgButton bgId={s.bgId} onClick={handleOpenBgPicker} />
           <button
             onClick={() => onRemove(i)}
             className='text-[11px] text-muted-foreground/60 hover:text-destructive transition-colors shrink-0 pr-1'

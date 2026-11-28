@@ -2,10 +2,14 @@
 
 import { useRef, useEffect, useState } from "react";
 import { isTitleSlide, parseImageSlide, parseTitleSlide } from "@/lib/constants";
+import { BackgroundLayer } from "@/app/worship/components/BackgroundLayer";
 
 interface SlidePreviewProps {
   slide:       string;
-  bgCls:       string;
+  /** Built-in background id or "video:<url>" */
+  bgId:        string;
+  /** Extra classes for the background element (e.g. rounded corners) */
+  bgClassName?: string;
   fontFamily:  string;
   /** Base font size in px at 1920px presenter resolution — scaled to container size automatically */
   fontSize:    number;
@@ -16,7 +20,7 @@ interface SlidePreviewProps {
 }
 
 export function SlidePreview({
-  slide, bgCls, fontFamily, fontSize,
+  slide, bgId, bgClassName, fontFamily, fontSize,
   ringClass = "",
   emptyText = "No slide selected",
   paused = false,
@@ -44,10 +48,11 @@ export function SlidePreview({
       style={{ aspectRatio: "16/9" }}
     >
       {/* Background rendered at full presenter size then scaled down — preserves blur fidelity */}
-      <div
-        className={`${bgCls}${paused ? " animations-paused" : ""}`}
-        style={{
-          position: "absolute",
+      <BackgroundLayer
+        bgId={bgId}
+        paused={paused}
+        innerClassName={bgClassName}
+        innerStyle={{
           width: "1920px",
           height: "1080px",
           top: "50%",
