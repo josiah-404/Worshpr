@@ -1301,14 +1301,6 @@
 .tr-zoom { animation: tr-zoom var(--tr-dur, 0.5s)  cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 .tr-blur { animation: tr-blur var(--tr-dur, 0.7s)  ease                              forwards; }
 
-/* Background crossfade when the presenter moves into a song with a different background.
-   Named tr-* so the animation-speed control leaves it alone. */
-@keyframes tr-bg-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-.tr-bg-in { animation: tr-bg-in 900ms ease both; }
-
 /* ── Static backgrounds (animations paused for editor thumbnails) ── */
 .animations-paused,
 .animations-paused::before,

@@ -3,15 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Maximize2 } from "lucide-react";
 import { FONTS, SPEEDS, parseImageSlide, parseTitleSlide } from '@/lib/constants';
-import { BackgroundLayer } from '@/app/worship/components/BackgroundLayer';
-
-/** Matches the .tr-bg-in animation in globals.css (plus a little slack). */
-const BG_FADE_MS = 1000;
-
-interface BgLayer {
-  id: string;
-  key: number;
-}
+import { PresenterBackground } from '@/app/worship/components/PresenterBackground';
 
 const TR_CLASSES: Record<string, string> = {
   fade: "tr-fade",
@@ -47,23 +39,8 @@ export default function WorshipPresentPage() {
   const [animSpeed, setAnimSpeed]   = useState("normal");
   const [slideKey, setSlideKey]    = useState(0);
   const [needsFullscreen, setNeedsFullscreen] = useState(false);
-  const [bgLayers, setBgLayers]    = useState<BgLayer[]>([{ id: "deep-space", key: 0 }]);
   const bgRef = useRef<HTMLDivElement>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
-  const bgLayerKeyRef = useRef(0);
-
-  /* Background crossfade — the new background fades in on top of the old one, then the old
-     layer is dropped. Old layers stay mounted (same key) during the fade so a video keeps
-     playing instead of restarting. */
-  useEffect(() => {
-    setBgLayers((prev) => {
-      if (prev[prev.length - 1]?.id === bgId) return prev;
-      bgLayerKeyRef.current += 1;
-      return [...prev, { id: bgId, key: bgLayerKeyRef.current }];
-    });
-    const t = setTimeout(() => setBgLayers((prev) => prev.slice(-1)), BG_FADE_MS);
-    return () => clearTimeout(t);
-  }, [bgId]);
 
   /* BroadcastChannel */
   useEffect(() => {
@@ -182,14 +159,8 @@ export default function WorshipPresentPage() {
         isolation: "isolate",
       }}
     >
-      {/* Backgrounds — -z-10 keeps them under the text (parent is isolated); later layers sit on top */}
-      {bgLayers.map((layer, i) => (
-        <BackgroundLayer
-          key={layer.key}
-          bgId={layer.id}
-          className={i > 0 ? "-z-10 tr-bg-in" : "-z-10"}
-        />
-      ))}
+      {/* Background — -z-10 keeps it under the text (parent is isolated) */}
+      <PresenterBackground bgId={bgId} className="-z-10" />
 
       {/* Slide content */}
       {imageSlide ? (
